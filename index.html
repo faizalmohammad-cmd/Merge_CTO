@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CMS — Holistic Email Merge Flow Diagram (Light Mode)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700;800&display=swap');
+
+  :root {
+    --bg:       #f9fafb;
+    --surface:  #ffffff;
+    --surface2: #f0f4f8;
+    --border:   #d1d5db;
+    --blue:     #2563eb;
+    --blue-lt:  #3b82f6;
+    --blue-dim: #1d4ed8;
+    --green:    #10b981;
+    --green-lt: #34d399;
+    --amber:    #f59e0b;
+    --amber-lt: #fcd34d;
+    --red:      #ef4444;
+    --red-lt:   #fca5a5;
+    --purple:   #8b5cf6;
+    --purple-lt:#c4b5fd;
+    --teal:     #06b6d4;
+    --teal-lt:  #67e8f9;
+    --pink:     #ec4899;
+    --text:     #111827;
+    --text-dim: #4b5563;
+    --text-muted:#6b7280;
+    --hr-gold:  #f59e0b;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ────────────────────────────────────────────── */
+  .page-header {
+    background: linear-gradient(135deg, #e0e7ff 0%, #ffffff 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 48px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--text);
+  }
+  .header-left {}
+  .badge {
+    display: inline-block;
+    background: rgba(37,99,235,0.15);
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  h1 span { color: var(--blue-lt); }
+  .subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 300;
+  }
+  .header-meta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .meta-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+  .meta-chip strong { color: var(--text); display:block; font-size:13px; }
+
+  /* ── MAIN LAYOUT ───────────────────────────────────────── */
+  .page-body {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* ── DIAGRAM CANVAS ─────────────────────────────────────── */
+  .diagram-area {
+    padding: 40px 48px;
+    overflow-x: auto;
+  }
+
+  /* ── LEGEND SIDEBAR ─────────────────────────────────────── */
+  .sidebar {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 32px 24px;
+    position: sticky;
+    top: 120px;
+    height: fit-content;
+    color: var(--text-dim);
+  }
+  .sidebar h2 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .legend-box {
+    width: 28px;
+    height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .legend-diamond {
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .sidebar-section {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar-section h3 {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .priority-badge {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    border-left: 3px solid;
+  }
+
+  /* ── FLOW NODES ─────────────────────────────────────────── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-width: 700px;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  /* Start / End */
+  .node-start, .node-end {
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .node-start {
+    background: linear-gradient(135deg, var(--blue-lt), var(--blue));
+    box-shadow: 0 0 30px rgba(37, 99, 235, 0.2);
+    color: white;
+  }
+
+  /* Decision diamond */
+  .decision-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    position: relative;
+  }
+  .diamond-outer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .diamond {
+    width: 220px;
+    height: 100px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .diamond::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: perspective(200px) rotateX(0deg);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    z-index: 0;
+  }
+  .diamond-blue::before   { background: linear-gradient(135deg,#dbeafe,#2563eb); }
+  .diamond-green::before  { background: linear-gradient(135deg,#bbf7d0,#10b981); }
+  .diamond-amber::before  { background: linear-gradient(135deg,#fcd34d,#f59e0b); }
+  .diamond-purple::before { background: linear-gradient(135deg,#c4b5fd,#8b5cf6); }
+  .diamond-teal::before   { background: linear-gradient(135deg,#bae6fd,#06b6d4); }
+  .diamond-pink::before   { background: linear-gradient(135deg,#f9a8d4,#ec4899); }
+  .diamond-red::before    { background: linear-gradient(135deg,#fecaca,#ef4444); }
+
+  .diamond-label {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    padding: 0 20px;
+    color: var(--text);
+  }
+  .diamond-label .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 3px;
+    letter-spacing: 1px;
+  }
+
+  /* YES / NO branches */
+  .branches {
+    display: flex;
+    width: 100%;
+    gap: 0;
+    align-items: flex-start;
+    justify-content: center;
+    position: relative;
+  }
+  .branch-yes, .branch-no {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    max-width: 340px;
+  }
+  .branch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin: 4px 0;
+  }
+  .label-yes {
+    background: rgba(16,185,129,0.2);
+    color: var(--green-lt);
+    border: 1px solid var(--green);
+  }
+  .label-no {
+    background: rgba(239,68,68,0.15);
+    color: var(--red-lt);
+    border: 1px solid var(--red);
+  }
+
+  /* Outcome / action boxes */
+  .outcome {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+    width: 260px;
+    position: relative;
+    overflow: hidden;
+  }
+  .outcome::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background: repeating-linear-gradient(45deg, transparent, transparent 4px, var(--text-muted) 4px, var(--text-muted) 5px);
+  }
+  .outcome-tag   { background: var(--green);  color: #fff; box-shadow: 0 4px 20px rgba(16,185,129,0.3); }
+  .outcome-child { background: var(--amber);  color: #fff; box-shadow: 0 4px 20px rgba(245,158,11,0.3); }
+  .outcome-new   { background: var(--blue);   color: #fff; box-shadow: 0 4px 20px rgba(37,99,235,0.3); }
+  .outcome-hr    { background: var(--hr-gold);color: #111; box-shadow: 0 4px 20px rgba(245,158,11,0.4); }
+  .outcome-dupe  { background: var(--purple); color: #fff; box-shadow: 0 4px 20px rgba(139,92,246,0.3); }
+  .outcome-sub {
+    font-size: 10px;
+    font-weight: 400;
+    margin-top: 5px;
+    opacity: 0.85;
+    font-style: italic;
+    color: var(--surface);
+  }
+
+  /* Connector arrows */
+  .arrow {
+    width: 2px;
+    background: var(--border);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .arrow::after {
+    content: '▼';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .arrow-v { height: 24px; }
+  .arrow-v-sm { height: 14px; }
+  .arrow-v-lg { height: 36px; }
+
+  /* Section separator / phase header */
+  .phase-label {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 4px;
+    color: var(--text-dim);
+  }
+  .phase-label span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .phase-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .phase-label .phase-num {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+
+  /* New conditions block (the 5 new ones) */
+  .new-conditions {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--purple-lt);
+    border-left: 4px solid var(--purple);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 4px 0;
+  }
+  .new-conditions h4 {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--purple);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .condition-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 1fr;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(139,92,246,0.15);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .condition-row:last-child { border-bottom: none; }
+  .cond-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    font-weight: 700;
+  }
+  .cond-name { color: var(--text); font-weight: 600; }
+  .cond-action {
+    color: var(--text-dim);
+    font-size: 10px;
+  }
+  .tag-pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .pill-tag   { background: rgba(16,185,129,0.2);  color: var(--green-lt); border:1px solid var(--green); }
+  .pill-child { background: rgba(245,158,11,0.2);  color: var(--amber-lt); border:1px solid var(--amber); }
+  .pill-new   { background: rgba(37,99,235,0.2);   color: var(--blue-lt);  border:1px solid var(--blue); }
+  .pill-flag  { background: rgba(245,158,11,0.25); color: var(--amber-lt); border:1px solid var(--amber); }
+
+  /* HR Priority block */
+  .hr-block {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(245,158,11,0.03));
+    border: 1px solid var(--hr-gold);
+    border-left: 4px solid var(--hr-gold);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 8px 0;
+    color: var(--amber-lt);
+  }
+  .hr-block h4 {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--amber);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hr-block h4 span {
+    background: var(--amber);
+    color: #111;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 800;
+  }
+  .hr-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: var(--amber-lt);
+  }
+  .hr-card {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .hr-card h5 {
+    font-size: 11px;
+    color: var(--amber-lt);
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hr-card ul {
+    padding-left: 14px;
+  }
+  .hr-card ul li {
+    font-size: 10px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+  .hr-outcome {
+    background: rgba(245,158,11,0.15);
+    border: 1px solid var(--amber);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--amber-lt);
+    text-align: center;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  /* Existing flow (the original 5 decision nodes) */
+  .existing-label {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(37,99,235,0.03));
+    border: 1px solid rgba(37,99,235,0.4);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .existing-label .ck { color: var(--blue-lt); font-weight: 700; }
+
+  /* Full decision node with branches inline */
+  .full-node {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    gap: 0;
+    align-items: start;
+    position: relative;
+  }
+  .full-node .left-branch, .full-node .right-branch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 50px;
+  }
+  .full-node .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Horizontal connectors */
+  .h-line {
+    height: 2px;
+    background: var(--border);
+    flex: 1;
+    margin-top: 49px;
+  }
+  .h-line-amber { background: rgba(245,158,11,0.4); }
+  .h-line-green { background: rgba(16,185,129,0.4); }
+
+  .connector-yes {
+    position: absolute;
+    right: calc(50% + 110px);
+    top: 49px;
+    height: 2px;
+    width: calc(50% - 110px);
+    background: rgba(16,185,129,0.5);
+  }
+  .connector-no-l {
+    position: absolute;
+    left: calc(50% + 110px);
+    top: 49px;
+    height: 2px;
+    width: calc(50% - 110px);
+    background: rgba(239,68,68,0.4);
+  }
+
+  /* Process box (non-decision) */
+  .process-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* Final outcome row */
+  .outcome-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    width: 100%;
+    margin: 12px 0;
+  }
+  .outcome-card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid;
+  }
+  .oc-green  { background: rgba(16,185,129,0.1); border-color: var(--green);  color: var(--green-lt); }
+  .oc-amber  { background: rgba(245,158,11,0.1); border-color: var(--amber);  color: var(--amber-lt); }
+  .oc-blue   { background: rgba(37,99,235,0.1);  border-color: var(--blue);   color: var(--blue-lt); }
+  .oc-purple { background: rgba(139,92,246,0.1); border-color: var(--purple); color: var(--purple-lt); }
+  .oc-gold   { background: rgba(245,158,11,0.15);border-color: var(--hr-gold);color: var(--amber-lt); }
+  .outcome-card .oc-icon { font-size: 20px; margin-bottom: 6px; display:block; }
+  .outcome-card .oc-desc { font-weight: 400; font-size: 10px; color: var(--text-muted); margin-top: 4px; display:block; }
+
+  /* Small inline arrow */
+  .v-connector {
+    width: 2px;
+    background: var(--border);
+    height: 20px;
+    margin: 0 auto;
+  }
+  .v-connector-sm { height: 12px; }
+
+  /* Note box */
+  .note {
+    background: rgba(139,92,246,0.06);
+    border: 1px dashed rgba(139,92,246,0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    width: 100%;
+    line-height: 1.6;
+  }
+  .note strong { color: var(--purple); }
+
+  /* Print button */
+  .print-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .print-btn:hover { background: var(--blue-dim); }
+
+  @media print {
+    .page-header { position: static; }
+    .page-body { display: block; }
+    .sidebar { position: static; border: 1px solid #ccc; margin-top: 20px; }
+    body { background: white; color: black; }
+    .print-btn { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-left">
+    <div class="badge">INTERNAL — CONFIDENTIAL</div>
+    <h1>CMS — <span>Holistic Email Merge</span> Flow Diagram</h1>
+    <div class="subtitle">Claims Management System &nbsp;|&nbsp; Email Tagging & Auto-Merge Logic &nbsp;|&nbsp; All Conditions Including New CTO Additions &nbsp;|&nbsp; April 2026</div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-chip"><strong>v2.0</strong>Updated</div>
+    <div class="meta-chip"><strong>10 Conditions</strong>Total</div>
+    <div class="meta-chip"><strong>+5 New</strong>CTO Request</div>
+    <button class="print-btn" onclick="window.print()">⬇ Print / Export</button>
+  </div>
+</div>
+
+<div class="page-body">
+
+<!-- ── DIAGRAM ─────────────────────────────────────────────────────── -->
+<div class="diagram-area">
+<div class="flow">
+
+  <!-- START -->
+  <div class="node-start">📧 New Email Arrives in CMS</div>
+  <div class="v-connector"></div>
+
+  <!-- PHASE 0 — PRE-CHECK -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Phase 0</span>
+    <div class="phase-num">PRE-PROCESSING</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="process-box">
+    System extracts: <strong style="color:var(--blue-lt)">ThreadID</strong> &nbsp;·&nbsp;
+    <strong style="color:var(--teal-lt)">OCR scan</strong> (ClaimID, CorpClaimID, LabelID) &nbsp;·&nbsp;
+    <strong style="color:var(--purple-lt)">Sender email</strong> &nbsp;·&nbsp;
+    <strong style="color:var(--amber-lt)">Subject line</strong> &nbsp;·&nbsp;
+    <strong style="color:var(--green-lt)">Case details</strong>
+  </div>
+  <div class="v-connector"></div>
+
+  <!-- PHASE 1 — THREAD CHECK -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Check 1</span>
+    <div class="phase-num">THREAD ID</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="full-node">
+    <div class="left-branch">
+      <div class="h-line h-line-green"></div>
+      <div class="branch-label label-yes">YES</div>
+      <div class="v-connector-sm"></div>
+      <div class="outcome outcome-tag">
+        🔗 Tag to Existing Claim
+        <div class="outcome-sub">Email is a reply in existing thread</div>
+      </div>
+    </div>
+    <div class="center">
+      <div class="diamond diamond-blue">
+        <div class="diamond-label">
+          <span class="step-num">CHECK 1</span>
+          ThreadID<br>Exists?
+        </div>
+      </div>
+      <div class="v-connector"></div>
+      <div class="branch-label label-no">NO</div>
+    </div>
+    <div class="right-branch">
+      <div style="height:2px;flex:1;background:transparent"></div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 — OCR CLAIM IDs -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Check 2</span>
+    <div class="phase-num">OCR — CLAIM ID + CORP CLAIM ID</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="full-node">
+    <div class="left-branch">
+      <div class="h-line h-line-green"></div>
+      <div class="branch-label label-yes">YES</div>
+      <div class="v-connector-sm"></div>
+      <div class="outcome outcome-tag">
+        🔗 Tag to Existing Claim
+        <div class="outcome-sub">OCR found PB Claim ID or Corp Claim ID in email body</div>
+      </div>
+    </div>
+    <div class="center">
+      <div class="diamond diamond-blue">
+        <div class="diamond-label">
+          <span class="step-num">CHECK 2</span>
+          OCR: ClaimID &<br>CorpClaimID found?
+        </div>
+      </div>
+      <div class="v-connector"></div>
+      <div class="branch-label label-no">NO</div>
+    </div>
+    <div class="right-branch"></div>
+  </div>
+
+  <!-- PHASE 3 — OCR LABEL ID -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Check 3</span>
+    <div class="phase-num">OCR — LABEL ID</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="full-node">
+    <div class="left-branch">
+      <div class="h-line h-line-green"></div>
+      <div class="branch-label label-yes">YES</div>
+      <div class="v-connector-sm"></div>
+      <div class="outcome outcome-tag">
+        🔗 Tag to Labelled Claim
+        <div class="outcome-sub">OCR found known Label ID — exact claim matched</div>
+      </div>
+    </div>
+    <div class="center">
+      <div class="diamond diamond-green">
+        <div class="diamond-label">
+          <span class="step-num">CHECK 3</span>
+          OCR: Label ID<br>Found?
+        </div>
+      </div>
+      <div class="v-connector"></div>
+      <div class="branch-label label-no">NO</div>
+    </div>
+    <div class="right-branch"></div>
+  </div>
+
+  <!-- ══ NEW CONDITIONS BLOCK ══════════════════════════════════════════ -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Checks 4–8</span>
+    <div class="phase-num" style="border-color:var(--purple);color:var(--purple)">NEW — CTO ADDITIONS</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="new-conditions">
+    <h4>★ New Matching Conditions (Evaluated in Order)</h4>
+    <div class="condition-row" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:700;">
+      <div>#</div><div>Condition</div><div>Action if Matched</div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C4</div>
+      <div class="cond-name">
+        OCR — Non-Label ID Found
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Identifier found but not a standard Label ID</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-child">Create Child Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Link to parent · Enable De-merge on details page</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C5</div>
+      <div class="cond-name">
+        Same Case Details via OCR
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Patient name, DOB, policy no., diagnosis match an existing claim</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-tag">Tag to Existing Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">High-confidence match on structured case data</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C6</div>
+      <div class="cond-name">
+        Same Subject Line + Same Sender
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Exact subject match AND sender email matches existing claim</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-tag">Tag to Existing Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Strong signal — same person, same topic</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C7</div>
+      <div class="cond-name">
+        Same Subject Line + Same Case Details
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Subject matches AND OCR case data matches an existing claim</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-tag">Tag to Existing Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Two-factor match — high confidence</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C8</div>
+      <div class="cond-name">
+        Same Subject Line Only
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Subject line matches an existing claim — sender/OCR do not match</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-child">Create Child Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Weak signal — link as child · Enable De-merge</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C9</div>
+      <div class="cond-name">
+        Same Sender Only
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Sender email matches an existing claim's corporate sender — no other match</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-flag">Flag for HR Check</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Could be HR/admin sending multiple claims → Priority logic applies</span>
+      </div>
+    </div>
+
+    <div class="condition-row">
+      <div class="cond-num">C10</div>
+      <div class="cond-name">
+        Claim Email Same / Subject Different
+        <div style="font-size:9px;font-weight:400;color:var(--text-muted);margin-top:2px">Original logic — sender org matches, subject is different</div>
+      </div>
+      <div class="cond-action">
+        <span class="tag-pill pill-child">Create Child Claim</span><br/>
+        <span style="font-size:9px;margin-top:3px;display:block">Link to parent · Enable De-merge on details page</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="v-connector"></div>
+
+  <!-- ══ HR PRIORITY LOGIC ══════════════════════════════════════════ -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Priority Layer</span>
+    <div class="phase-num" style="border-color:var(--hr-gold);color:var(--amber)">HR / ADMIN SENDER DETECTION</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="hr-block">
+    <h4>⭐ HR / Admin Email Priority Logic <span>NEW — CTO REQUEST</span></h4>
+    <div class="hr-row">
+      <div class="hr-card">
+        <h5>📊 Detection Signal 1 — Volume</h5>
+        <ul>
+          <li>Same sender email sends <strong>3+ emails</strong> from the same corporate domain</li>
+          <li>System flags sender as likely <strong>HR / Admin</strong></li>
+          <li>High-volume senders are almost always HR or office admin — not individual employees</li>
+        </ul>
+      </div>
+      <div class="hr-card">
+        <h5>🏷️ Detection Signal 2 — Category</h5>
+        <ul>
+          <li>Incoming email is categorized as <strong>HR / Admin</strong> based on content or label</li>
+          <li>Existing category tag (TPA, Insurer, Hospital, HR) used as classification signal</li>
+          <li>HR-tagged emails get elevated priority in the queue</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hr-row">
+      <div class="hr-card">
+        <h5>⚡ Priority Action — Escalation Cases Bucket</h5>
+        <ul>
+          <li>HR-identified emails are routed to <strong>Escalation Cases bucket</strong> or a dedicated <strong>HR priority queue</strong></li>
+          <li>Visible to TL and Admin with a <strong>HR flag badge</strong> on the claim row</li>
+          <li>Not auto-merged with individual employee claims — kept separate</li>
+        </ul>
+      </div>
+      <div class="hr-card">
+        <h5>🔄 Merging Rule for HR Emails</h5>
+        <ul>
+          <li>Multiple emails from the same HR sender on the <strong>same corporate + same subject</strong> → merged into one HR claim thread</li>
+          <li>HR sender on a <strong>different subject</strong> → new child claim created, parent = the HR sender's first email</li>
+          <li>De-merge always available on HR-created child claims</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hr-outcome">
+      🏆 HR / Admin emails are auto-flagged, prioritised in the queue, and handled separately from individual employee claim emails
+    </div>
+  </div>
+
+  <div class="v-connector"></div>
+
+  <!-- FALLBACK -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Fallback</span>
+    <div class="phase-num">NO MATCH FOUND</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="full-node">
+    <div class="left-branch">
+      <div class="h-line h-line-amber"></div>
+      <div class="branch-label label-yes">YES — No Match</div>
+      <div class="v-connector-sm"></div>
+      <div class="outcome outcome-new">
+        ✨ Create New Standalone Claim
+        <div class="outcome-sub">No existing claim matched — brand new claim</div>
+      </div>
+    </div>
+    <div class="center">
+      <div class="diamond diamond-red">
+        <div class="diamond-label">
+          <span class="step-num">FALLBACK</span>
+          No condition<br>matched?
+        </div>
+      </div>
+      <div class="v-connector"></div>
+      <div class="branch-label" style="background:rgba(6,182,212,0.15);color:var(--teal-lt);border:1px solid var(--teal);">REVIEW</div>
+    </div>
+    <div class="right-branch">
+      <div class="h-line" style="background:rgba(6,182,212,0.3)"></div>
+      <div class="branch-label" style="background:rgba(6,182,212,0.15);color:var(--teal-lt);border:1px solid var(--teal);">MANUAL</div>
+      <div class="v-connector-sm"></div>
+      <div class="outcome" style="background:var(--teal);color:#fff;box-shadow:0 4px 20px rgba(6,182,212,0.3)">
+        🔍 Route to Unidentified Bucket
+        <div class="outcome-sub">Agent manually reviews and tags or creates</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:24px"></div>
+
+  <!-- OUTCOME SUMMARY ROW -->
+  <div class="phase-label">
+    <div class="phase-line"></div>
+    <span>Summary</span>
+    <div class="phase-num">ALL POSSIBLE OUTCOMES</div>
+    <div class="phase-line"></div>
+  </div>
+
+  <div class="outcome-row">
+    <div class="outcome-card oc-green">
+      <span class="oc-icon">🔗</span>
+      Tag to Existing Claim
+      <span class="oc-desc">Checks 1, 2, 3, C5, C6, C7 match</span>
+    </div>
+    <div class="outcome-card oc-amber">
+      <span class="oc-icon">👶</span>
+      Create Child Claim
+      <span class="oc-desc">C4, C8, C10 — linked to parent, de-merge enabled</span>
+    </div>
+    <div class="outcome-card oc-blue">
+      <span class="oc-icon">✨</span>
+      New Standalone Claim
+      <span class="oc-desc">No match found — completely new claim</span>
+    </div>
+    <div class="outcome-card oc-gold" style="grid-column:1">
+      <span class="oc-icon">⭐</span>
+      HR Priority Flag
+      <span class="oc-desc">C9 + volume detection — routed to HR queue</span>
+    </div>
+    <div class="outcome-card oc-purple" style="grid-column:2/4">
+      <span class="oc-icon">🔍</span>
+      Unidentified Bucket — Manual Review
+      <span class="oc-desc">No condition matched — agent manually tags and resolves</span>
+    </div>
+  </div>
+
+  <div style="height:12px"></div>
+  <div class="note">
+    <strong>Important:</strong> Conditions are evaluated in strict priority order — Check 1 (ThreadID) is always checked first. Once any condition matches, evaluation stops and that action is taken. The new conditions (C5–C9) are inserted between the original OCR Non-Label check (C4) and the fallback. &nbsp;|&nbsp;
+    <strong>De-merge:</strong> Whenever a Child Claim is created (C4, C8, C10), the De-merge button is enabled on the child's details page so the agent can manually separate if the auto-merge was incorrect. &nbsp;|&nbsp;
+    <strong>Child-of-Parent rule:</strong> A claim that already has children cannot be merged into another claim as a child.
+  </div>
+
+</div><!-- /flow -->
+</div><!-- /diagram-area -->
+
+<!-- ── SIDEBAR ──────────────────────────────────────────────────────── -->
+<div class="sidebar">
+  <h2>Legend</h2>
+
+  <div class="legend-item">
+    <div class="legend-diamond" style="background:linear-gradient(135deg,#dbeafe,#2563eb)"></div>
+    Decision Node (Blue)
+  </div>
+  <div class="legend-item">
+    <div class="legend-diamond" style="background:linear-gradient(135deg,#bbf7d0,#10b981)"></div>
+    Decision Node (Green)
+  </div>
+  <div class="legend-item">
+    <div class="legend-diamond" style="background:linear-gradient(135deg,#fecaca,#ef4444)"></div>
+    Fallback Decision
+  </div>
+  <div class="legend-item">
+    <div class="legend-box" style="background:var(--green)"></div>
+    Tag to Existing Claim
+  </div>
+  <div class="legend-item">
+    <div class="legend-box" style="background:var(--amber)"></div>
+    Create Child Claim
+  </div>
+  <div class="legend-item">
+    <div class="legend-box" style="background:var(--blue)"></div>
+    Create New Claim
+  </div>
+  <div class="legend-item">
+    <div class="legend-box" style="background:var(--hr-gold)"></div>
+    HR Priority Action
+  </div>
+  <div class="legend-item">
+    <div class="legend-box" style="background:var(--teal)"></div>
+    Manual Review
+  </div>
+
+  <div class="sidebar-section">
+    <h3>Check Priority Order</h3>
+    <div style="font-size:10px;font-family:'DM Mono',monospace;line-height:2;color:var(--text-dim)">
+      <div><span style="color:var(--blue-lt)">C1</span> ThreadID match</div>
+      <div><span style="color:var(--blue-lt)">C2</span> OCR ClaimID / CorpID</div>
+      <div><span style="color:var(--green-lt)">C3</span> OCR Label ID</div>
+      <div><span style="color:var(--purple-lt)">C4</span> OCR Non-Label ID ★</div>
+      <div><span style="color:var(--purple-lt)">C5</span> Same case details ★</div>
+      <div><span style="color:var(--purple-lt)">C6</span> Same subject + sender ★</div>
+      <div><span style="color:var(--purple-lt)">C7</span> Same subject + case data ★</div>
+      <div><span style="color:var(--purple-lt)">C8</span> Same subject only ★</div>
+      <div><span style="color:var(--amber-lt)">C9</span> Same sender only ★</div>
+      <div><span style="color:var(--purple-lt)">C10</span> Same email/diff subject ★</div>
+      <div><span style="color:var(--red-lt)">–</span> No match → New / Unidentified</div>
+    </div>
+    <div style="font-size:9px;color:var(--text-muted);margin-top:8px">★ New additions per CTO request</div>
+  </div>
+
+  <div class="sidebar-section">
+    <h3>HR Detection Signals</h3>
+    <div class="priority-badge" style="background:rgba(245,158,11,0.1);color:var(--amber-lt);border-color:var(--amber)">
+      📊 3+ emails from same sender
+    </div>
+    <div class="priority-badge" style="background:rgba(245,158,11,0.1);color:var(--amber-lt);border-color:var(--amber)">
+      Should be different subject line - every emails
+    </div>
+    <div class="priority-badge" style="background:rgba(245,158,11,0.1);color:var(--amber-lt);border-color:var(--amber)">
+      🏷️ HR/Admin category tag
+    </div>
+    <div style="font-size:10px;color:var(--text-dim);margin-top:8px;line-height:1.5">
+      High-volume senders from a corporate are most likely HR or admin — not individual employees.
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <h3>Merge Rules</h3>
+    <div style="font-size:10px;color:var(--text-dim);line-height:1.8">
+      <div>✅ Lead No. + Employee Code</div>
+      <div>✅ Policy No. + Employee Code</div>
+      <div>❌ Parent with existing children</div>
+      <div>❌ Already merged claims</div>
+      <div>❌ Closed claims (visible, inactive)</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <h3>Version</h3>
+    <div style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;line-height:2">
+      <div>v1.0 — Original flow</div>
+      <div style="color:var(--purple)">v2.0 — CTO additions</div>
+      <div style="color:var(--text-muted)">April 2026</div>
+      <div style="color:var(--text-muted)">Mohammad Faizal</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page-body -->
+</body>
+</html>
